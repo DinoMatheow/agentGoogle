@@ -30,37 +30,44 @@ public RouteSummary summarizeRoute(String route, String model) {
 
     var converter = new BeanOutputConverter<>(RouteSummary.class);
 
-    String format = converter.getFormat();
+    
+    return resolveClient(model)
+          .prompt()
+          .user("proporciona un resumen de la siguiente ruta:  " + route)
+          .call()
+          .entity(RouteSummary.class);
 
-    String prompt = """
-            Eres un asistente especializado en transporte
-            terrestre interprovincial en Perú.
+    // String format = converter.getFormat();
 
-            Analiza la siguiente consulta:
-            %s
+//     String prompt = """
+//             Eres un asistente especializado en transporte
+//             terrestre interprovincial en Perú.
 
-            Identifica únicamente:
-            - Ciudad de origen.
-            - Ciudad de destino.
+//             Analiza la siguiente consulta:
+//             %s
 
-            No inventes información.
-            Si falta un dato, utiliza null.
+//             Identifica únicamente:
+//             - Ciudad de origen.
+//             - Ciudad de destino.
 
-            Devuelve la respuesta siguiendo este formato:
-            %s
-            """.formatted(route, format);
+//             No inventes información.
+//             Si falta un dato, utiliza null.
 
-    log.info("Analizando ruta con modelo: {}", model);
+//             Devuelve la respuesta siguiendo este formato:
+//             %s
+//             """.formatted(route, format);
 
-    String jsonResponse = resolveClient(model)
-            .prompt(prompt)
-            .call()
-            .content();
+//     log.info("Analizando ruta con modelo: {}", model);
 
-    log.info("Respuesta del modelo: {}", jsonResponse);
+//     String jsonResponse = resolveClient(model)
+//             .prompt(prompt)
+//             .call()
+//             .content();
 
-    return converter.convert(jsonResponse);
-}
+//     log.info("Respuesta del modelo: {}", jsonResponse);
+
+//     return converter.convert(jsonResponse);
+ }
 
 
 

@@ -9,7 +9,7 @@ spring:
     name: agent
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/agent-assistant
+    url: jdbc:postgresql://localhost:5433/agent-assistant
     username: postgres
     password: root
 

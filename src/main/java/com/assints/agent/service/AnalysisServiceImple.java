@@ -1,37 +1,28 @@
 package com.assints.agent.service;
 
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.converter.BeanOutputConverter;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import com.assints.agent.config.ClientResolver;
 import com.assints.agent.dto.analysis.RouteSummary;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j  
+@RequiredArgsConstructor
 public class AnalysisServiceImple implements AnalysisServices {
 
-    private  final ChatClient geminiClient;
-    private  final ChatClient openAiClient;
+  private final ClientResolver clientResolver;
 
-    public AnalysisServiceImple(
-    @Qualifier("geminiClient") ChatClient geminiClient,
-    @Qualifier("openAiClient") ChatClient openAiClient
-        ){
-            this.geminiClient = geminiClient;
-            this.openAiClient = openAiClient;
-        }
-
-    
 @Override
 public RouteSummary summarizeRoute(String route, String model) {
 
     var converter = new BeanOutputConverter<>(RouteSummary.class);
 
     
-    return resolveClient(model)
+    return clientResolver.resolveClient(model)
           .prompt()
           .user("proporciona un resumen de la siguiente ruta:  " + route)
           .call()
@@ -71,11 +62,6 @@ public RouteSummary summarizeRoute(String route, String model) {
 
 
 
-    
-    private ChatClient resolveClient(String  model){
-           return "gemini".equalsIgnoreCase(model)
-            ? geminiClient
-            : openAiClient;
-    }
+   
     
 }

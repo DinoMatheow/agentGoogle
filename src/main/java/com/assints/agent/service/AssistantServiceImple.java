@@ -2,24 +2,27 @@ package com.assints.agent.service;
 
 import java.util.Map;
 
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.PromptTemplate;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import com.assints.agent.config.ClientResolver;
+
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 
 
 @Service 
 @Slf4j 
+@RequiredArgsConstructor
 public class AssistantServiceImple implements AssistantService{
 
-    private  final ChatClient geminiClient;
-    private  final ChatClient openAiClient;
+
+    private final ClientResolver clientResolver;
+
 
     @Value("classpath:prompts/route-assistant.st")
     private Resource consultRoutePrompt; 
@@ -45,35 +48,21 @@ public class AssistantServiceImple implements AssistantService{
 
     }
 
-    
-
-    public AssistantServiceImple(
-    @Qualifier("geminiClient") ChatClient geminiClient,
-    @Qualifier("openAiClient") ChatClient openAiClient
-        ){
-            this.geminiClient = geminiClient;
-            this.openAiClient = openAiClient;
-        }
 
     @Override
     public String chat(String prompt, String model) {
         log.info("Chat request - model: {}", model);
 
-        return resolveClient(model).prompt(prompt).call().content();
+        return clientResolver.resolveClient(model).prompt(prompt).call().content();
     }
 
     @Override
     public Flux<String> chatStream(String prompt, String model) {
         log.info("ChatStream request - model: {}", model);
 
-        return resolveClient(model).prompt(prompt).stream().content();
+        return clientResolver.resolveClient(model).prompt(prompt).stream().content();
     }
 
-    private ChatClient resolveClient(String  model){
-           return "gemini".equalsIgnoreCase(model)
-            ? geminiClient
-            : openAiClient;
-    }
 
     @Override
     public String consultRoute(String origin, String destination, String model) {
@@ -81,7 +70,7 @@ public class AssistantServiceImple implements AssistantService{
         
         String message = consultRouteTemplate.render(Map.of("origin",origin,  "destination", destination));
         
-        return resolveClient(model)
+        return clientResolver.resolveClient(model)
                 .prompt(message)
                 .call()
                 .content();
@@ -93,7 +82,7 @@ public class AssistantServiceImple implements AssistantService{
         
         String message = explainIncidentTemplate.render(Map.of("incident", incident));
         
-        return resolveClient(model)
+        return clientResolver.resolveClient(model)
                 .prompt(message)
                 .call()
                 .content();
@@ -107,7 +96,7 @@ public class AssistantServiceImple implements AssistantService{
         
         String message = generateIncidentReportTemplate.render(Map.of("incident", incident));
         
-        return resolveClient(model)
+        return clientResolver.resolveClient(model)
                 .prompt(message)
                 .call()
                 .content();
@@ -121,7 +110,7 @@ public class AssistantServiceImple implements AssistantService{
         
         String message = consultationTemplate.render(Map.of("incident", incident));
         
-        return resolveClient(model)
+        return clientResolver.resolveClient(model)
                 .prompt(message)
                 .call()
                 .content();

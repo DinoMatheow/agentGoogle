@@ -4,16 +4,16 @@ package com.assints.agent.dto.analysis;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 
 public record RouteSummary(
-    @JsonPropertyDescription
+    @JsonPropertyDescription("Name of the route")
     String origin,
 
-    @JsonPropertyDescription
+    @JsonPropertyDescription("Destination of the route")
     String destination,
 
-    @JsonPropertyDescription
+    @JsonPropertyDescription("Estimated time of arrival in minutes")
     Severity severity,
 
-    @JsonPropertyDescription
+    @JsonPropertyDescription("Urgency of the route")
     Urgency urgency
 ) {}
   

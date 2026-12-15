@@ -1,5 +1,7 @@
 package com.assints.agent.controller;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,4 +25,13 @@ public class AnalysisController {
     public  ResponseEntity<RouteSummary> analyzeRoute(@Valid @RequestBody ChatRequest request ){
         return ResponseEntity.ok(analysisServices.summarizeRoute(request.prompt(), request.model()));
     }    
+  
+
+      @PostMapping("/routes")
+    public ResponseEntity<List<RouteSummary>> ListConditions(@Valid @RequestBody ChatRequest request){ 
+        
+        return ResponseEntity.ok(analysisServices.listRelateCondition(List.of(request.prompt()), request.model()));
+    }
+
+
 }

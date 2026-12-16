@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.assints.agent.dto.ChatRequest;
+import com.assints.agent.dto.analysis.AccidentAnalysis;
 import com.assints.agent.dto.analysis.RouteSummary;
 import com.assints.agent.service.AnalysisServices;
 
@@ -33,5 +34,11 @@ public class AnalysisController {
         return ResponseEntity.ok(analysisServices.listRelateCondition(List.of(request.prompt()), request.model()));
     }
 
+    @PostMapping("/accident")
+    public ResponseEntity<AccidentAnalysis> analyzeAccident(@Valid @RequestBody ChatRequest request){ 
+        
+        return ResponseEntity.ok(analysisServices.analyzeAccident(request.prompt(), request.model()));
+    }
+    
 
 }

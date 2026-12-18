@@ -7,6 +7,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
 import com.assints.agent.config.ClientResolver;
+import com.assints.agent.dto.analysis.AccidentAnalysis;
 import com.assints.agent.dto.analysis.RouteSummary;
 
 import lombok.RequiredArgsConstructor;
@@ -71,6 +72,16 @@ public List<RouteSummary> listRelateCondition(List<String> routes, String model)
           .user("Proporciona un resumen de las siguientes rutas: " + routes)
           .call()
           .entity(new ParameterizedTypeReference<>() {});
+}
+
+@Override
+public AccidentAnalysis analyzeAccident(String accident, String model) {
+
+  return clientResolver.resolveClient(model)
+          .prompt()
+          .user("Analyze the following accident.: " + accident)
+          .call()
+          .entity(AccidentAnalysis.class);
 }
 
 

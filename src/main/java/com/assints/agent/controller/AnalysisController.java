@@ -34,7 +34,7 @@ public class AnalysisController {
         return ResponseEntity.ok(analysisServices.listRelateCondition(List.of(request.prompt()), request.model()));
     }
 
-    @PostMapping("/accident")
+    @PostMapping("/incident")
     public ResponseEntity<AccidentAnalysis> analyzeAccident(@Valid @RequestBody ChatRequest request){ 
         
         return ResponseEntity.ok(analysisServices.analyzeAccident(request.prompt(), request.model()));

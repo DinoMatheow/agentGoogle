@@ -1,8 +1,11 @@
 package com.assints.agent.service;
 
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
@@ -10,6 +13,8 @@ import com.assints.agent.config.ClientResolver;
 import com.assints.agent.dto.analysis.AccidentAnalysis;
 import com.assints.agent.dto.analysis.RouteSummary;
 
+import org.springframework.core.io.Resource;
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,6 +24,17 @@ import lombok.extern.slf4j.Slf4j;
 public class AnalysisServiceImple implements AnalysisServices {
 
   private final ClientResolver clientResolver;
+
+  @Value("classpath:prompts/structured-analysis.st")  
+  private Resource accidentAnalysisPrompt;
+
+  private PromptTemplate accidentAnalysisTemplate;
+
+  @PostConstruct
+  void init() {
+    accidentAnalysisTemplate = new PromptTemplate(accidentAnalysisPrompt);
+  }
+  
 
 @Override
 public RouteSummary summarizeRoute(String route, String model) {
@@ -77,13 +93,18 @@ public List<RouteSummary> listRelateCondition(List<String> routes, String model)
 @Override
 public AccidentAnalysis analyzeAccident(String accident, String model) {
 
-  return clientResolver.resolveClient(model)
-          .prompt()
-          .user("Analyze the following accident.: " + accident)
-          .call()
-          .entity(AccidentAnalysis.class);
-}
+    log.info("Analyze Accident - accident: {}, model: {}", accident, model);
 
+    String message = accidentAnalysisTemplate.render(
+        Map.of("incident", accident)
+    );
+
+    return clientResolver.resolveClient(model)
+            .prompt()
+            .user(message)
+            .call()
+            .entity(AccidentAnalysis.class);
+}
 
 
    
